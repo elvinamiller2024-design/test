@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stage Helper</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f4f6fa;
+    padding: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── Пилюля этапа ── */
+  .stage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.7rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .stage-dot {
+    width: 6px; height: 6px;
+    background: #1d4ed8;
+    border-radius: 50%;
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* ── Подсказка ── */
+  .hint-card {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1.5px solid #fcd34d;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    animation: slideIn 0.35s ease;
+  }
+  .hint-label {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #92400e;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .hint-text {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: #78350f;
+    line-height: 1.45;
+  }
+
+  /* ── Блок вопроса ── */
+  .question-card {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    animation: slideIn 0.35s ease;
+  }
+  .question-label {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #9ca3af;
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.97rem;
+    color: #111827;
+    margin-bottom: 14px;
+    line-height: 1.45;
+  }
+
+  /* ── Кнопки Да/Нет ── */
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    padding: 9px 26px;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.97rem;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.18s ease;
+    min-width: 100px;
+    letter-spacing: 0.3px;
+  }
+  .btn-yes {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #86efac;
+  }
+  .btn-yes:hover, .btn-yes.active {
+    background: #16a34a;
+    color: #fff;
+    border-color: #16a34a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(22,163,74,0.3);
+  }
+  .btn-no {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fca5a5;
+  }
+  .btn-no:hover, .btn-no.active {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+  }
+
+  /* ── Алерты ── */
+  .alert {
+    margin-top: 12px;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    animation: slideIn 0.25s ease;
+  }
+  .alert-yes { background: #f0fdf4; color: #14532d; border-left: 4px solid #22c55e; }
+  .alert-no  { background: #fef2f2; color: #7f1d1d; border-left: 4px solid #ef4444; }
+  .alert-done { background: #eff6ff; color: #1e3a8a; border-left: 4px solid #3b82f6; }
+
+  /* ── Кнопка следующего этапа ── */
+  .btn-next {
+    margin-top: 12px;
+    padding: 10px 22px;
+    background: #1d4ed8;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.93rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-next:hover { background: #1e40af; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(29,78,216,0.35); }
+  .btn-next:disabled { background: #93c5fd; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ── Нет подсказки ── */
+  .no-hint {
+    color: #9ca3af;
+    font-size: 0.88rem;
+    padding: 6px 0;
+    font-style: italic;
+  }
+
+  /* ── Загрузка ── */
+  .loading-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #6b7280;
+    font-size: 0.9rem;
+    padding: 8px 0;
+  }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid #e5e7eb;
+    border-top-color: #1d4ed8;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Debug ── */
+  .debug-box {
+    background: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.78rem;
+    color: #6b7280;
+    line-height: 1.6;
+  }
+  .debug-box code {
+    background: #e5e7eb;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.78rem;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ──────────────────────────────────────────────────────────────
+// КОНФИГУРАЦИЯ ЭТАПОВ
+// ──────────────────────────────────────────────────────────────
+const STAGES = [
+  {
+    id: 'UC_7Y7034',
+    name: 'Взять в работу',
+    hint: null,
+    question: null,
+    onYes: null,
+    onNo: null,
+  },
+  {
+    id: 'UC_V303Q6',
+    name: 'Квалифицирован',
+    hint: 'Уточните у клиента особенности узла.',
+    question: 'Вы квалифицировали клиента?',
+    onYes: 'Отлично! Переходим на этап «Узел составлен».',
+    onNo: 'Клиент ещё не квалифицирован. Продолжите уточнение деталей.',
+  },
+  {
+    id: 'UC_W3OZDK',
+    name: 'Узел составлен',
+    hint: null,
+    question: 'Узел составлен и готов к согласованию?',
+    onYes: 'Узел передан на согласование.',
+    onNo: 'Узел ещё не готов. Завершите составление.',
+  },
+  {
+    id: 'UC_YU49TX',
+    name: 'Узел согласован',
+    hint: null,
+    question: 'Узел согласован всеми сторонами?',
+    onYes: 'Узел согласован. Сделка готова к завершению!',
+    onNo: 'Требуется доработка. Вернитесь к составлению.',
+  },
+];
+
+// ──────────────────────────────────────────────────────────────
+// СОСТОЯНИЕ
+// ──────────────────────────────────────────────────────────────
+let state = {
+  loading: true,
+  loadingNext: false,
+  currentStageId: null,
+  stageAnswer: null,
+  dealId: null,
+  debugInfo: '',
+};
+
+// ──────────────────────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────────────────────
+function getActiveStage() {
+  if (!state.currentStageId) return null;
+  return STAGES.find(s => s.id === state.currentStageId) || null;
+}
+function getActiveIndex() {
+  return STAGES.findIndex(s => s.id === state.currentStageId);
+}
+
+// ──────────────────────────────────────────────────────────────
+// РЕНДЕР
+// ──────────────────────────────────────────────────────────────
+function render() {
+  const stage = getActiveStage();
+  const idx = getActiveIndex();
+  const isLast = idx === STAGES.length - 1;
+  const answer = state.stageAnswer;
+
+  let html = '';
+
+  // Загрузка
+  if (state.loading) {
+    html = `<div class="loading-wrap"><div class="spinner"></div>Загрузка данных сделки...</div>`;
+    document.getElementById('app').innerHTML = html;
+    return;
+  }
+
+  // Пилюля этапа
+  if (stage) {
+    html += `
+      <div class="stage-pill">
+        <div class="stage-dot"></div>
+        Этап: ${stage.name}
+      </div>
+    `;
+  }
+
+  // Подсказка
+  if (stage && stage.hint) {
+    html += `
+      <div class="hint-card">
+        <div class="hint-label">💡 Подсказка</div>
+        <div class="hint-text">${stage.hint}</div>
+      </div>
+    `;
+  }
+
+  // Вопрос
+  if (stage && stage.question) {
+    html += `
+      <div class="question-card">
+        <div class="question-label">Результат этапа</div>
+        <div class="question-text">${stage.question}</div>
+        <div class="btn-row">
+          <button class="btn btn-yes ${answer === 'yes' ? 'active' : ''}" onclick="onAnswer('yes')">✓ Да</button>
+          <button class="btn btn-no ${answer === 'no' ? 'active' : ''}" onclick="onAnswer('no')">✗ Нет</button>
+        </div>
+        ${answer === 'yes' ? `<div class="alert alert-yes">➜ ${stage.onYes}</div>` : ''}
+        ${answer === 'no'  ? `<div class="alert alert-no">⚠ ${stage.onNo}</div>` : ''}
+        ${answer === 'yes' && !isLast ? `
+          <button class="btn-next" onclick="goToNextStage()" ${state.loadingNext ? 'disabled' : ''}>
+            ${state.loadingNext ? '⏳ Обновление...' : '→ Перейти на следующий этап'}
+          </button>
+        ` : ''}
+        ${answer === 'yes' && isLast ? `<div class="alert alert-done">🎉 Все этапы пройдены! Сделка завершена.</div>` : ''}
+      </div>
+    `;
+  }
+
+  // Нет подсказки и вопроса
+  if (stage && !stage.hint && !stage.question) {
+    html += `<div class="no-hint">Для этого этапа подсказок нет.</div>`;
+  }
+
+  // Нет данных
+  if (!stage) {
+    html += `
+      <div class="debug-box">
+        ℹ️ Виджет открыт вне карточки сделки, или этап не определён.<br>
+        dealId: <code>${state.dealId || 'не получен'}</code><br>
+        stageId: <code>${state.currentStageId || 'не получен'}</code><br>
+        ${state.debugInfo ? `debug: <code>${state.debugInfo}</code>` : ''}
+      </div>
+    `;
+  }
+
+  document.getElementById('app').innerHTML = html;
+}
+
+// ──────────────────────────────────────────────────────────────
+// ДЕЙСТВИЯ
+// ──────────────────────────────────────────────────────────────
+function onAnswer(val) {
+  state.stageAnswer = val;
+  render();
+  // Уведомление в B24 (если доступен BX24)
+  try { BX24.notify(val === 'yes' ? '✓ Да' : '✗ Нет', 'info'); } catch(e) {}
+}
+
+async function goToNextStage() {
+  const idx = getActiveIndex();
+  const nextStage = STAGES[idx + 1];
+  if (!nextStage || !state.dealId) return;
+
+  state.loadingNext = true;
+  render();
+
+  try {
+    await bx24Call('crm.deal.update', {
+      id: state.dealId,
+      fields: { STAGE_ID: nextStage.id },
+    });
+    state.currentStageId = nextStage.id;
+    state.stageAnswer = null;
+    state.loadingNext = false;
+    render();
+  } catch(e) {
+    console.error('[StageHelper] Ошибка обновления:', e);
+    state.loadingNext = false;
+    render();
+  }
+}
+
+// ──────────────────────────────────────────────────────────────
+// BX24 API ОБЁРТКА
+// ──────────────────────────────────────────────────────────────
+function bx24Call(method, params) {
+  return new Promise((resolve, reject) => {
+    BX24.callMethod(method, params, function(result) {
+      if (result.error()) reject(result.error());
+      else resolve(result.data());
+    });
+  });
+}
+
+// ──────────────────────────────────────────────────────────────
+// ИНИЦИАЛИЗАЦИЯ
+// ──────────────────────────────────────────────────────────────
+async function init() {
+  render(); // показать спиннер
+
+  try {
+    // Ждём инициализации BX24
+    BX24.init(async function() {
+      try {
+        // Получаем параметры placement (откуда открыт виджет)
+        const placement = BX24.placement.info();
+        console.log('[StageHelper] placement:', placement);
+
+        // ID сделки может быть в разных полях в зависимости от типа размещения
+        const opts = placement.options || {};
+        const dealId = opts.ID || opts.id || opts.ENTITY_ID || null;
+        state.dealId = dealId;
+        state.debugInfo = JSON.stringify(opts).substring(0, 120);
+
+        if (!dealId) {
+          state.loading = false;
+          render();
+          return;
+        }
+
+        // Загружаем данные сделки
+        const deal = await bx24Call('crm.deal.get', { id: dealId });
+        console.log('[StageHelper] deal:', deal);
+        state.currentStageId = deal?.STAGE_ID || null;
+        state.loading = false;
+        render();
+
+      } catch(e) {
+        console.error('[StageHelper] Ошибка в init:', e);
+        state.debugInfo = String(e);
+        state.loading = false;
+        render();
+      }
+    });
+  } catch(e) {
+    // BX24 не доступен (открыто не в Битрикс24)
+    console.warn('[StageHelper] BX24 недоступен:', e);
+    state.debugInfo = 'BX24 не инициализирован';
+    state.loading = false;
+    render();
+  }
+}
+
+// Подключаем BX24 JS SDK и запускаем
+(function() {
+  const script = document.createElement('script');
+  script.src = 'https://api.bitrix24.com/api/v1/';
+  script.onload = () => init();
+  script.onerror = () => {
+    state.debugInfo = 'BX24 SDK не загрузился';
+    state.loading = false;
+    render();
+  };
+  document.head.appendChild(script);
+})();
+</script>
+</body>
+</html>
